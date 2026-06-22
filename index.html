@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Внос на автомобил от Южна Корея — Калкулатор</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0c1015;
+    --surface:#13181f;
+    --surface-2:#1a212b;
+    --border:#262e3a;
+    --text:#e7eaef;
+    --text-dim:#8d98a8;
+    --text-faint:#5c6677;
+    --teal:#4fd1c5;
+    --teal-dim:#2c5e58;
+    --amber:#e0a85c;
+    --amber-dim:#5c4a2c;
+    --red:#e08585;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--text);
+    font-family:'Inter',sans-serif;
+    -webkit-font-smoothing:antialiased;
+    padding-bottom:140px;
+  }
+  .wrap{max-width:880px;margin:0 auto;padding:36px 20px 0;}
+
+  /* ---- Header / route ---- */
+  header{margin-bottom:34px;}
+  .eyebrow{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12px;letter-spacing:.12em;text-transform:uppercase;
+    color:var(--teal);margin-bottom:10px;
+  }
+  h1{
+    font-family:'Space Grotesk',sans-serif;
+    font-size:clamp(26px,4vw,34px);
+    margin:0 0 6px;font-weight:600;letter-spacing:-.01em;
+  }
+  .sub{color:var(--text-dim);font-size:14.5px;max-width:560px;line-height:1.5;}
+
+  .route{
+    margin-top:26px;
+    display:flex;align-items:center;gap:0;
+    border:1px solid var(--border);
+    border-radius:10px;
+    background:var(--surface);
+    padding:16px 18px;
+    overflow-x:auto;
+  }
+  .route-stop{
+    display:flex;flex-direction:column;align-items:center;
+    min-width:78px;flex-shrink:0;
+  }
+  .route-dot{
+    width:9px;height:9px;border-radius:50%;
+    background:var(--teal);margin-bottom:8px;
+    box-shadow:0 0 0 4px var(--teal-dim);
+  }
+  .route-label{font-size:11px;color:var(--text-dim);text-align:center;line-height:1.3;}
+  .route-line{flex:1;height:1px;background:var(--border);min-width:18px;position:relative;top:-13px;}
+
+  /* ---- Section cards ---- */
+  .stage{margin-bottom:26px;}
+  .stage-head{
+    display:flex;align-items:baseline;gap:10px;margin-bottom:12px;
+  }
+  .stage-num{
+    font-family:'IBM Plex Mono',monospace;color:var(--text-faint);font-size:13px;
+  }
+  .stage-title{
+    font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:16px;
+  }
+  .stage-card{
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:12px;
+    overflow:hidden;
+  }
+  .row{
+    display:grid;
+    grid-template-columns:1fr 130px 130px;
+    gap:14px;
+    align-items:start;
+    padding:16px 18px;
+    border-bottom:1px solid var(--border);
+  }
+  .row:last-child{border-bottom:none;}
+  .row.disabled .row-label,.row.disabled .note{opacity:.4;}
+  .row-num{
+    font-family:'IBM Plex Mono',monospace;color:var(--text-faint);font-size:12px;margin-right:6px;
+  }
+  .row-label{font-size:14px;font-weight:500;line-height:1.4;}
+  .note{font-size:12px;color:var(--text-dim);margin-top:4px;line-height:1.45;}
+  .toggle-wrap{display:flex;align-items:center;gap:8px;justify-content:flex-start;padding-top:2px;}
+  .switch{
+    position:relative;width:38px;height:22px;flex-shrink:0;
+  }
+  .switch input{opacity:0;width:0;height:0;}
+  .slider{
+    position:absolute;cursor:pointer;inset:0;
+    background:var(--surface-2);border:1px solid var(--border);
+    border-radius:22px;transition:.15s;
+  }
+  .slider:before{
+    content:"";position:absolute;width:14px;height:14px;left:3px;top:3px;
+    background:var(--text-faint);border-radius:50%;transition:.15s;
+  }
+  .switch input:checked + .slider{background:var(--teal-dim);border-color:var(--teal);}
+  .switch input:checked + .slider:before{transform:translateX(16px);background:var(--teal);}
+  .toggle-state{font-size:12px;color:var(--text-dim);font-family:'IBM Plex Mono',monospace;}
+
+  .input-group{display:flex;align-items:center;justify-content:flex-end;gap:6px;}
+  .input-group input[type=number]{
+    width:88px;background:var(--surface-2);border:1px solid var(--border);
+    color:var(--text);font-family:'IBM Plex Mono',monospace;font-size:14px;
+    border-radius:7px;padding:7px 8px;text-align:right;
+  }
+  .input-group input[type=number]:focus{outline:none;border-color:var(--teal);}
+  .unit{font-size:12px;color:var(--text-faint);}
+  .lev-echo{font-size:11px;color:var(--text-faint);text-align:right;margin-top:4px;font-family:'IBM Plex Mono',monospace;}
+
+  /* duty/vat special row */
+  .duty-box{padding:16px 18px;}
+  .duty-modes{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 14px;}
+  .mode-btn{
+    font-family:'IBM Plex Mono',monospace;font-size:12.5px;
+    border:1px solid var(--border);background:var(--surface-2);color:var(--text-dim);
+    padding:8px 12px;border-radius:8px;cursor:pointer;transition:.12s;
+  }
+  .mode-btn.active{border-color:var(--teal);color:var(--teal);background:var(--teal-dim);}
+  .duty-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px;}
+  @media (max-width:560px){.duty-grid{grid-template-columns:1fr;}}
+  .duty-field label{font-size:12px;color:var(--text-dim);display:block;margin-bottom:6px;}
+  .duty-field .input-group{justify-content:flex-start;}
+  .duty-result{
+    display:flex;justify-content:space-between;background:var(--surface-2);
+    border-radius:9px;padding:12px 14px;margin-top:4px;font-size:14px;
+  }
+  .duty-result + .duty-result{margin-top:8px;}
+  .savings-banner{
+    margin-top:14px;border:1px dashed var(--amber);background:rgba(224,168,92,0.07);
+    border-radius:9px;padding:12px 14px;font-size:13px;color:var(--amber);line-height:1.5;
+  }
+
+  /* ---- Footer total bar ---- */
+  .totalbar{
+    position:fixed;bottom:0;left:0;right:0;
+    background:rgba(12,16,21,0.92);backdrop-filter:blur(10px);
+    border-top:1px solid var(--border);
+    padding:16px 20px;
+    display:flex;align-items:center;justify-content:space-between;
+    flex-wrap:wrap;gap:10px;
+  }
+  .totalbar-inner{max-width:880px;margin:0 auto;width:100%;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;}
+  .totalbar-label{font-size:12px;color:var(--text-dim);letter-spacing:.04em;text-transform:uppercase;}
+  .totalbar-amounts{display:flex;align-items:baseline;gap:14px;}
+  .total-eur{font-family:'Space Grotesk',sans-serif;font-size:28px;font-weight:600;color:var(--text);}
+  .total-bgn{font-family:'IBM Plex Mono',monospace;font-size:15px;color:var(--text-dim);}
+  .rate-edit{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--text-faint);}
+  .rate-edit input{
+    width:60px;background:var(--surface-2);border:1px solid var(--border);color:var(--text-dim);
+    font-family:'IBM Plex Mono',monospace;font-size:11px;border-radius:6px;padding:4px 6px;
+  }
+  footer.credit{
+    text-align:center;color:var(--text-faint);font-size:11.5px;padding:30px 0 8px;
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Внос на автомобил · Южна Корея → България</div>
+    <h1>Калкулатор на крайна цена до регистрация</h1>
+    <p class="sub">Всички полета са редактируеми. Стойностите по подразбиране са ориентировъчни, базирани на публикувани тарифи на български внос-агенти и митническото законодателство — коригирайте ги с реалните оферти, които получите.</p>
+
+    <div class="route">
+      <div class="route-stop"><div class="route-dot"></div><div class="route-label">Корея<br>покупка</div></div>
+      <div class="route-line"></div>
+      <div class="route-stop"><div class="route-dot"></div><div class="route-label">Натоварване<br>контейнер</div></div>
+      <div class="route-line"></div>
+      <div class="route-stop"><div class="route-dot"></div><div class="route-label">Морски<br>транспорт</div></div>
+      <div class="route-line"></div>
+      <div class="route-stop"><div class="route-dot"></div><div class="route-label">Пристанище<br>България</div></div>
+      <div class="route-line"></div>
+      <div class="route-stop"><div class="route-dot"></div><div class="route-label">Митница<br>Мито/ДДС</div></div>
+      <div class="route-line"></div>
+      <div class="route-stop"><div class="route-dot"></div><div class="route-label">София /<br>Пловдив</div></div>
+    </div>
+  </header>
+
+  <!-- STAGE 1 -->
+  <div class="stage">
+    <div class="stage-head"><span class="stage-num">01</span><span class="stage-title">Цена и закупуване в Корея</span></div>
+    <div class="stage-card">
+      <div class="row">
+        <div>
+          <div class="row-label"><span class="row-num">1.</span>Цена на автомобила в Южна Корея</div>
+          <div class="note">Цена на търг / при дилър (KRW конвертирано в EUR).</div>
+        </div>
+        <div></div>
+        <div class="input-group"><input type="number" id="carPrice" value="19590" step="50"><span class="unit">€</span></div>
+      </div>
+      <div class="row">
+        <div>
+          <div class="row-label"><span class="row-num">2.</span>Разходи по закупуване и натоварване</div>
+          <div class="note">Вътрешен транспорт в Корея, товарене и укрепване в контейнер, износни документи и комисион на посредника.</div>
+        </div>
+        <div></div>
+        <div class="input-group"><input type="number" id="purchaseCosts" value="650" step="10"><span class="unit">€</span></div>
+      </div>
+      <div class="row">
+        <div>
+          <div class="row-label"><span class="row-num">12.</span>Проверка на автомобила на място</div>
+          <div class="note">Незадължителна — независим преглед на колата от инспектор в Корея преди плащане.</div>
+        </div>
+        <div class="toggle-wrap">
+          <label class="switch"><input type="checkbox" id="onsiteOn"><span class="slider"></span></label>
+          <span class="toggle-state" id="onsiteState">Не</span>
+        </div>
+        <div class="input-group"><input type="number" id="onsiteCost" value="100" step="10"><span class="unit">€</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STAGE 2 -->
+  <div class="stage">
+    <div class="stage-head"><span class="stage-num">02</span><span class="stage-title">Транспорт и пристанище</span></div>
+    <div class="stage-card">
+      <div class="row">
+        <div>
+          <div class="row-label"><span class="row-num">3.</span>Транспорт до България</div>
+          <div class="note">Морски контейнерен превоз Бусан → Варна/Бургас, дял на едно МПС в споделен контейнер.</div>
+        </div>
+        <div></div>
+        <div class="input-group"><input type="number" id="transportBG" value="1450" step="25"><span class="unit">€</span></div>
+      </div>
+      <div class="row">
+        <div>
+          <div class="row-label"><span class="row-num">4.</span>Разходи на пристанище в България</div>
+          <div class="note">Терминални такси, обработка на документи на пристанището при разтоварване от кораб.</div>
+        </div>
+        <div class="toggle-wrap">
+          <label class="switch"><input type="checkbox" id="portOn" checked><span class="slider"></span></label>
+          <span class="toggle-state" id="portState">Да</span>
+        </div>
+        <div class="input-group"><input type="number" id="portCost" value="220" step="10"><span class="unit">€</span></div>
+      </div>
+      <div class="row">
+        <div>
+          <div class="row-label"><span class="row-num">6.</span>Разтоварване от контейнера</div>
+          <div class="note">Освобождаване и изваждане на автомобила от контейнера на терминала.</div>
+        </div>
+        <div class="toggle-wrap">
+          <label class="switch"><input type="checkbox" id="unloadOn" checked><span class="slider"></span></label>
+          <span class="toggle-state" id="unloadState">Да</span>
+        </div>
+        <div class="input-group"><input type="number" id="unloadCost" value="100" step="10"><span class="unit">€</span></div>
+      </div>
+      <div class="row">
+        <div>
+          <div class="row-label"><span class="row-num">5.</span>Транспорт до София/Пловдив</div>
+          <div class="note">Автотранспорт от пристанището до крайния град с пътна помощ/платформа.</div>
+        </div>
+        <div class="toggle-wrap">
+          <label class="switch"><input type="checkbox" id="spOn" checked><span class="slider"></span></label>
+          <span class="toggle-state" id="spState">Да</span>
+        </div>
+        <div class="input-group"><input type="number" id="spCost" value="130" step="10"><span class="unit">€</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STAGE 3: customs -->
+  <div class="stage">
+    <div class="stage-head"><span class="stage-num">03</span><span class="stage-title">Мито и ДДС <span class="row-num">— т. 7</span></span></div>
+    <div class="stage-card">
+      <div class="duty-box">
+        <div class="note" style="margin-bottom:10px;">Митническата стойност (т.1 + т.2 + т.3) се облага с мито, а върху резултата — с 20% ДДС. Корейските марки (Hyundai/Kia и др.), произведени в Южна Корея, обикновено имат право на <strong>0% мито</strong> по Споразумението за свободна търговия ЕС–Корея, ако продавачът предостави декларация/сертификат за произход (EUR.1). Без такъв документ се прилага стандартната ставка от 10% за леки автомобили.</div>
+        <div class="duty-modes">
+          <button class="mode-btn active" data-mode="0" id="modeFTA">С EUR.1 (ЕС–Корея ССТ) — 0%</button>
+          <button class="mode-btn" data-mode="10" id="modeStd">Без сертификат — 10%</button>
+          <button class="mode-btn" data-mode="custom" id="modeCustom">Друга ставка</button>
+        </div>
+        <div class="duty-grid">
+          <div class="duty-field">
+            <label>Ставка на митото</label>
+            <div class="input-group"><input type="number" id="dutyRate" value="0" step="0.5" style="width:70px;"><span class="unit">%</span></div>
+          </div>
+          <div class="duty-field">
+            <label>Ставка на ДДС</label>
+            <div class="input-group"><input type="number" id="vatRate" value="20" step="0.5" style="width:70px;"><span class="unit">%</span></div>
+          </div>
+        </div>
+        <div class="duty-result"><span>Митническа стойност</span><strong id="customsValueOut">—</strong></div>
+        <div class="duty-result"><span>Мито</span><strong id="dutyOut">—</strong></div>
+        <div class="duty-result"><span>ДДС основа (мит. стойност + мито)</span><strong id="vatBaseOut">—</strong></div>
+        <div class="duty-result"><span>ДДС</span><strong id="vatOut">—</strong></div>
+        <div class="duty-result" style="background:var(--teal-dim);"><span>Общо мито + ДДС (т.7)</span><strong id="item7Out">—</strong></div>
+        <div class="savings-banner" id="savingsBanner"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STAGE 4 -->
+  <div class="stage">
+    <div class="stage-head"><span class="stage-num">04</span><span class="stage-title">Митническа обработка и регистрация</span></div>
+    <div class="stage-card">
+      <div class="row">
+        <div>
+          <div class="row-label"><span class="row-num">8.</span>Митническа услуга</div>
+          <div class="note">Митническо представителство и деклариране пред Агенция „Митници“.</div>
+        </div>
+        <div class="toggle-wrap">
+          <label class="switch"><input type="checkbox" id="customsServiceOn" checked><span class="slider"></span></label>
+          <span class="toggle-state" id="customsServiceState">Да</span>
+        </div>
+        <div class="input-group"><input type="number" id="customsServiceCost" value="100" step="10"><span class="unit">€</span></div>
+      </div>
+      <div class="row">
+        <div>
+          <div class="row-label"><span class="row-num">9.</span>Почистване на автомобила</div>
+          <div class="note">Външно и вътрешно почистване след пристигането.</div>
+        </div>
+        <div class="toggle-wrap">
+          <label class="switch"><input type="checkbox" id="cleaningOn" checked><span class="slider"></span></label>
+          <span class="toggle-state" id="cleaningState">Да</span>
+        </div>
+        <div class="input-group"><input type="number" id="cleaningCost" value="60" step="5"><span class="unit">€</span></div>
+      </div>
+      <div class="row">
+        <div>
+          <div class="row-label"><span class="row-num">10.</span>Допълнителна застраховка</div>
+          <div class="note">Карго застраховка за транспорта, обикновено ≈0.45% от цената на автомобила. Незадължителна, но препоръчителна за по-скъпи МПС.</div>
+        </div>
+        <div class="toggle-wrap">
+          <label class="switch"><input type="checkbox" id="insuranceOn"><span class="slider"></span></label>
+          <span class="toggle-state" id="insuranceState">Не</span>
+        </div>
+        <div class="input-group"><input type="number" id="insuranceCost" value="88" step="5"><span class="unit">€</span></div>
+      </div>
+      <div class="row">
+        <div>
+          <div class="row-label"><span class="row-num">11.</span>Хомологация (Технотест)</div>
+          <div class="note">Задължителна за коли извън ЕС без европейски сертификат за съответствие (CoC). Цена за лек автомобил обикновено 450–1100 лв с ДДС.</div>
+        </div>
+        <div class="toggle-wrap">
+          <label class="switch"><input type="checkbox" id="homologOn" checked><span class="slider"></span></label>
+          <span class="toggle-state" id="homologState">Да</span>
+        </div>
+        <div class="input-group"><input type="number" id="homologCost" value="307" step="5"><span class="unit">€</span></div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="credit">Ориентировъчен инструмент за лично планиране — не представлява официална митническа калкулация.</footer>
+</div>
+
+<div class="totalbar">
+  <div class="totalbar-inner">
+    <div>
+      <div class="totalbar-label">Финална цена до регистрация</div>
+      <div class="totalbar-amounts">
+        <span class="total-eur" id="totalEUR">—</span>
+        <span class="total-bgn" id="totalBGN">—</span>
+      </div>
+    </div>
+    <div class="rate-edit">
+      Курс лев/евро
+      <input type="number" id="bgnRate" value="1.95583" step="0.00001">
+    </div>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const fmtEUR = n => n.toLocaleString('bg-BG',{minimumFractionDigits:2,maximumFractionDigits:2}) + ' €';
+const fmtBGN = n => n.toLocaleString('bg-BG',{minimumFractionDigits:2,maximumFractionDigits:2}) + ' лв.';
+
+function bindToggle(toggleId, stateId, rowEl){
+  const t = $(toggleId), s = $(stateId);
+  const update = () => {
+    s.textContent = t.checked ? 'Да' : 'Не';
+    if(rowEl) rowEl.classList.toggle('disabled', !t.checked);
+  };
+  t.addEventListener('change', () => { update(); calc(); });
+  update();
+}
+
+bindToggle('onsiteOn','onsiteState', $('onsiteOn').closest('.row'));
+bindToggle('portOn','portState', $('portOn').closest('.row'));
+bindToggle('unloadOn','unloadState', $('unloadOn').closest('.row'));
+bindToggle('spOn','spState', $('spOn').closest('.row'));
+bindToggle('customsServiceOn','customsServiceState', $('customsServiceOn').closest('.row'));
+bindToggle('cleaningOn','cleaningState', $('cleaningOn').closest('.row'));
+bindToggle('insuranceOn','insuranceState', $('insuranceOn').closest('.row'));
+bindToggle('homologOn','homologState', $('homologOn').closest('.row'));
+
+// duty mode buttons
+const modeButtons = [$('modeFTA'), $('modeStd'), $('modeCustom')];
+function setMode(activeBtn, rate){
+  modeButtons.forEach(b => b.classList.remove('active'));
+  activeBtn.classList.add('active');
+  if(rate !== null){ $('dutyRate').value = rate; }
+  calc();
+}
+$('modeFTA').addEventListener('click', () => setMode($('modeFTA'), 0));
+$('modeStd').addEventListener('click', () => setMode($('modeStd'), 10));
+$('modeCustom').addEventListener('click', () => setMode($('modeCustom'), null));
+$('dutyRate').addEventListener('input', () => { modeButtons.forEach(b=>b.classList.remove('active')); $('modeCustom').classList.add('active'); calc(); });
+
+// recalc on any input change
+document.querySelectorAll('input[type=number]').forEach(inp => inp.addEventListener('input', calc));
+
+function num(id){ const v = parseFloat($(id).value); return isNaN(v) ? 0 : v; }
+function on(id){ return $(id).checked; }
+
+function calc(){
+  const carPrice = num('carPrice');
+  const purchaseCosts = num('purchaseCosts');
+  const transportBG = num('transportBG');
+  const customsValue = carPrice + purchaseCosts + transportBG;
+
+  const dutyRate = num('dutyRate');
+  const vatRate = num('vatRate');
+  const duty = customsValue * dutyRate / 100;
+  const vatBase = customsValue + duty;
+  const vat = vatBase * vatRate / 100;
+  const item7 = duty + vat;
+
+  $('customsValueOut').textContent = fmtEUR(customsValue);
+  $('dutyOut').textContent = fmtEUR(duty);
+  $('vatBaseOut').textContent = fmtEUR(vatBase);
+  $('vatOut').textContent = fmtEUR(vat);
+  $('item7Out').textContent = fmtEUR(item7);
+
+  // savings banner: compare current rate vs 10% baseline (only meaningful if current < 10)
+  const banner = $('savingsBanner');
+  if(dutyRate < 10){
+    const altDuty = customsValue * 0.10;
+    const altVat = (customsValue + altDuty) * vatRate/100;
+    const savings = (altDuty + altVat) - item7;
+    if(savings > 1){
+      banner.style.display = 'block';
+      banner.textContent = `При прилагане на стандартното мито от 10% вместо текущата ставка, мито+ДДС биха били ${fmtEUR(altDuty+altVat)} — т.е. сертификатът за произход ви спестява приблизително ${fmtEUR(savings)}.`;
+    } else { banner.style.display = 'none'; }
+  } else {
+    banner.style.display = 'none';
+  }
+
+  const port = on('portOn') ? num('portCost') : 0;
+  const unload = on('unloadOn') ? num('unloadCost') : 0;
+  const sp = on('spOn') ? num('spCost') : 0;
+  const customsService = on('customsServiceOn') ? num('customsServiceCost') : 0;
+  const cleaning = on('cleaningOn') ? num('cleaningCost') : 0;
+  const insurance = on('insuranceOn') ? num('insuranceCost') : 0;
+  const homolog = on('homologOn') ? num('homologCost') : 0;
+  const onsite = on('onsiteOn') ? num('onsiteCost') : 0;
+
+  const total = customsValue + item7 + port + unload + sp + customsService + cleaning + insurance + homolog + onsite;
+  const rate = num('bgnRate') || 1.95583;
+
+  $('totalEUR').textContent = fmtEUR(total);
+  $('totalBGN').textContent = fmtBGN(total * rate);
+}
+
+calc();
+</script>
+
+</body>
+</html>

@@ -127,6 +127,15 @@
   .unit{font-size:12px;color:var(--text-faint);}
   .lev-echo{font-size:11px;color:var(--text-faint);text-align:right;margin-top:4px;font-family:'IBM Plex Mono',monospace;}
 
+  .curr-toggle{display:flex;border:1px solid var(--border);border-radius:8px;overflow:hidden;}
+  .curr-btn{
+    font-family:'IBM Plex Mono',monospace;font-size:12px;
+    background:var(--surface-2);color:var(--text-dim);border:none;
+    padding:7px 11px;cursor:pointer;transition:.12s;
+  }
+  .curr-btn.active{background:var(--teal-dim);color:var(--teal);}
+  .curr-btn:not(.active):hover{color:var(--text);}
+
   /* duty/vat special row */
   .duty-box{padding:16px 18px;}
   .duty-modes{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 14px;}
@@ -204,10 +213,26 @@
       <div class="row">
         <div>
           <div class="row-label"><span class="row-num">1.</span>Цена на автомобила в Южна Корея</div>
-          <div class="note">Цена на търг / при дилър (KRW конвертирано в EUR).</div>
+          <div class="note">Цена на търг / при дилър. Корейските платформи (Encar, Autowini, K-car и др.) обикновено показват цена в USD — изберете валутата, в която плащате.</div>
+        </div>
+        <div class="toggle-wrap">
+          <div class="curr-toggle">
+            <button class="curr-btn active" id="curUSD" type="button">USD</button>
+            <button class="curr-btn" id="curEUR" type="button">EUR</button>
+          </div>
+        </div>
+        <div>
+          <div class="input-group"><input type="number" id="carPriceInput" value="22500" step="50"><span class="unit" id="carPriceUnit">$</span></div>
+          <div class="lev-echo" id="carPriceEurEcho">≈ 19,575.00 €</div>
+        </div>
+      </div>
+      <div class="row" id="rowFxRate">
+        <div>
+          <div class="row-label" style="font-size:13px;color:var(--text-dim);">Обменен курс USD → EUR</div>
+          <div class="note">Ориентировъчен курс (ЕЦБ среден). Коригирайте според датата на реалното плащане.</div>
         </div>
         <div></div>
-        <div class="input-group"><input type="number" id="carPrice" value="19590" step="50"><span class="unit">€</span></div>
+        <div class="input-group"><input type="number" id="fxRate" value="0.87" step="0.001"><span class="unit">€/$</span></div>
       </div>
       <div class="row">
         <div>
@@ -420,11 +445,29 @@ $('dutyRate').addEventListener('input', () => { modeButtons.forEach(b=>b.classLi
 // recalc on any input change
 document.querySelectorAll('input[type=number]').forEach(inp => inp.addEventListener('input', calc));
 
+// car price currency toggle
+let priceCurrency = 'USD';
+function setCurrency(cur){
+  priceCurrency = cur;
+  $('curUSD').classList.toggle('active', cur==='USD');
+  $('curEUR').classList.toggle('active', cur==='EUR');
+  $('carPriceUnit').textContent = cur==='USD' ? '$' : '€';
+  $('rowFxRate').style.display = cur==='USD' ? '' : 'none';
+  $('carPriceEurEcho').style.visibility = cur==='USD' ? 'visible' : 'hidden';
+  calc();
+}
+$('curUSD').addEventListener('click', () => setCurrency('USD'));
+$('curEUR').addEventListener('click', () => setCurrency('EUR'));
+
 function num(id){ const v = parseFloat($(id).value); return isNaN(v) ? 0 : v; }
 function on(id){ return $(id).checked; }
 
 function calc(){
-  const carPrice = num('carPrice');
+  const fx = num('fxRate') || 1;
+  const carPriceRaw = num('carPriceInput');
+  const carPrice = priceCurrency === 'USD' ? carPriceRaw * fx : carPriceRaw;
+  $('carPriceEurEcho').textContent = priceCurrency === 'USD' ? `≈ ${fmtEUR(carPrice)}` : '';
+
   const purchaseCosts = num('purchaseCosts');
   const transportBG = num('transportBG');
   const customsValue = carPrice + purchaseCosts + transportBG;
@@ -472,7 +515,7 @@ function calc(){
   $('totalBGN').textContent = fmtBGN(total * rate);
 }
 
-calc();
+setCurrency('USD');
 </script>
 
 </body>
